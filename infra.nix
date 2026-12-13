@@ -60,7 +60,7 @@ in
         package = customBitcoind {
           system = "x86_64-linux";
           overrides = {
-            gitCommit = "1b08b538543c98976f2f527abf0dac848d46d35e";
+            gitCommit = "d309fb960352b4508112392bef6d84c42c24bd7d";
             gitBranch = "2026-10-dont-evcit-on-frequent-reconnect";
             gitURL = "https://github.com/0xb10c/bitcoin.git";
           };
