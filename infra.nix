@@ -75,7 +75,9 @@ in
 
       peer-observer.extractors.logs.enable = true;
 
-      peer-observer.tools.archiver = addrRelayArchiver // { lowData.enable = true; };
+      peer-observer.tools.archiver = addrRelayArchiver // {
+        lowData.enable = true;
+      };
 
       extraConfig = { };
       extraModules = [
@@ -118,7 +120,9 @@ in
         };
       };
 
-      peer-observer.tools.archiver = addrRelayArchiver // { lowData.enable = true; };
+      peer-observer.tools.archiver = addrRelayArchiver // {
+        lowData.enable = true;
+      };
 
       extraConfig = { };
       extraModules = [
