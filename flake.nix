@@ -59,6 +59,16 @@
             shellHook = ''
               deploy() {
                 local host=$1
+
+                # deploy all hosts one after another, stop on the first failure
+                if [ "$host" = "all" ]; then
+                  local h
+                  for h in ${toString (builtins.attrNames self.nixosConfigurations)}; do
+                    deploy "$h" || { echo "deploying $h failed, stopping"; return 1; }
+                  done
+                  return 0
+                fi
+
                 echo "deploying $host..."
                 nixos-rebuild switch \
                 --flake .#$host \
@@ -79,6 +89,7 @@
               export -f build-vm
 
               echo "use 'deploy <host> to deploy a host'"
+              echo "use 'deploy all' to deploy all hosts, one after another"
               echo "use 'build-vm <host> to build a vm of a host (useful when testing)'"
             '';
           };
