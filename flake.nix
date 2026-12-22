@@ -60,13 +60,27 @@
               deploy() {
                 local host=$1
 
-                # deploy all hosts one after another, stop on the first failure
+                # deploy all hosts in parallel, output lines are prefixed with the host
                 if [ "$host" = "all" ]; then
-                  local h
-                  for h in ${toString (builtins.attrNames self.nixosConfigurations)}; do
-                    deploy "$h" || { echo "deploying $h failed, stopping"; return 1; }
-                  done
-                  return 0
+                  (
+                    set -o pipefail
+                    declare -A pids
+                    failed=""
+                    for h in ${toString (builtins.attrNames self.nixosConfigurations)}; do
+                      # background jobs ignore Ctrl-C by default, so reset the INT trap
+                      (trap - INT; deploy "$h" 2>&1 | sed -u "s/^/[$h] /") &
+                      pids[$h]=$!
+                    done
+                    for h in "''${!pids[@]}"; do
+                      wait "''${pids[$h]}" || failed="$failed $h"
+                    done
+                    if [ -n "$failed" ]; then
+                      echo "deploying failed on:$failed"
+                      exit 1
+                    fi
+                    echo "deployed all hosts"
+                  )
+                  return
                 fi
 
                 echo "deploying $host..."
@@ -89,7 +103,7 @@
               export -f build-vm
 
               echo "use 'deploy <host> to deploy a host'"
-              echo "use 'deploy all' to deploy all hosts, one after another"
+              echo "use 'deploy all' to deploy all hosts in parallel"
               echo "use 'build-vm <host> to build a vm of a host (useful when testing)'"
             '';
           };
